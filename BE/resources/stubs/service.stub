@@ -1,0 +1,42 @@
+<?php
+namespace App\Services\Impl\{{namespace}};
+
+use App\Http\Resources\{{namespace}}\{{name}}Resource;
+use App\Services\Impl\BaseService;
+use App\Services\Interfaces\{{namespace}}\{{name}}ServiceInterface;
+use Illuminate\Http\Request;
+use App\Repositories\{{namespace}}\{{name}}Repository;
+
+
+class {{name}}Service extends BaseService implements {{name}}ServiceInterface{
+
+    protected $repository;
+
+    protected $with = [];
+    protected $fieldSearchs = ['name'];
+    protected $relationFilter = [];
+
+    protected $cacheKeyPrefix = '{{snakeCase}}s';
+    protected $cacheTags = ['{{snakeCase}}s:collection'];
+    public function __construct({{name}}Repository $repository)
+    {
+        $this->repository = $repository;
+        parent::__construct($repository);
+    }
+
+    public function getResource($resource, $type = 'model'){
+        return $type === 'collection' ? {{name}}Resource::collection($resource) : new {{name}}Resource($resource);
+    }
+
+    public function prepareModelData(Request $request): self
+    {
+        return $this->initializeBasicData($request);
+    }
+
+    protected function initializeBasicData($request) : self {
+        $fillable = $this->repository->getFillable();
+        $this->modelData = $request->only($fillable);
+        return $this;
+    }
+
+}
